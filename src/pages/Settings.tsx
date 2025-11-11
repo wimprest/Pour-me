@@ -84,8 +84,9 @@ export default function Settings() {
               Import from TheCocktailDB
             </h4>
             <p className="text-sm text-gray-600 mb-3">
-              Import hundreds of cocktail recipes from TheCocktailDB into your local
-              database. This only needs to be done once.
+              <strong>One-time import:</strong> Download 600+ cocktail recipes AND their images from TheCocktailDB
+              and store them locally (~50-100MB). After import, everything is served from your local
+              database - completely offline! This respects TheCocktailDB's API and bandwidth.
             </p>
             <button
               onClick={handleImport}
@@ -93,11 +94,14 @@ export default function Settings() {
               className="btn btn-primary flex items-center space-x-2"
             >
               <Download size={20} />
-              <span>{importing ? 'Importing...' : 'Import Recipes'}</span>
+              <span>{importing ? 'Importing...' : 'Import Recipes Once'}</span>
             </button>
             {importProgress && (
               <p className="text-sm text-gray-600 mt-2">{importProgress}</p>
             )}
+            <p className="text-xs text-gray-500 mt-2 italic">
+              💡 Tip: This operation may take 3-5 minutes. Only run it once per installation.
+            </p>
           </div>
 
           <div className="border-t pt-4">

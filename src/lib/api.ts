@@ -148,14 +148,10 @@ export const api = {
     return data;
   },
 
-  // CocktailDB
+  // CocktailDB - One-time import only
+  // After import, all data is served from local database
   importFromCocktailDB: async () => {
     const { data } = await client.post('/cocktaildb/import');
-    return data;
-  },
-
-  searchCocktailDB: async (name: string) => {
-    const { data } = await client.get('/cocktaildb/search', { params: { name } });
     return data;
   },
 };

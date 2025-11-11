@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { PrismaClient } from '@prisma/client';
 import userRoutes from './routes/users.js';
 import ingredientRoutes from './routes/ingredients.js';
@@ -11,6 +13,9 @@ import flavorRoutes from './routes/flavors.js';
 import customRecipeRoutes from './routes/customRecipes.js';
 import cocktailDbRoutes from './routes/cocktaildb.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const app = express();
 const PORT = process.env.PORT || 3001;
 
@@ -20,6 +25,9 @@ export const prisma = new PrismaClient();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve static files (downloaded images)
+app.use('/images', express.static(path.join(__dirname, '../public/images')));
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -15,6 +15,18 @@ Your personal cocktail companion - manage your bar inventory, discover new recip
 - 👥 **Multi-User**: Each installation supports multiple users with separate inventories
 - 📱 **Cross-Platform**: Works on Windows, Mac, Linux, iOS, and Android
 
+## Offline-First Design
+
+This app is designed to be **completely self-contained** and respectful of TheCocktailDB's resources:
+
+- 🔄 **One-Time Import**: Download all recipes and images once during setup
+- 💾 **Local Storage**: Everything (recipes, images, data) stored in your local SQLite database
+- 🚫 **No Ongoing API Calls**: After import, zero internet connectivity required
+- ⚡ **Fast & Private**: All operations happen locally on your device
+- 🤝 **Ethical**: Respects TheCocktailDB's bandwidth and API limits
+
+**Storage Requirements**: ~50-100MB for all recipes and images.
+
 ## Tech Stack
 
 - **Frontend**: React + TypeScript + Vite + Tailwind CSS
@@ -69,10 +81,12 @@ Your personal cocktail companion - manage your bar inventory, discover new recip
    - Vite dev server on http://localhost:3000
    - Express API server on http://localhost:3001
 
-7. **Import recipes from TheCocktailDB**
-   - Open the app in your browser
+7. **Import recipes and images from TheCocktailDB**
+   - Open the app in your browser (http://localhost:3000)
    - Go to Settings
-   - Click "Import Recipes" (this may take a few minutes)
+   - Click "Import Recipes Once"
+   - This downloads 600+ recipes AND all their images locally (takes 3-5 minutes)
+   - After import, the app works completely offline!
 
 ### Building for Production
 

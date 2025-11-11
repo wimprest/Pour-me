@@ -46,3 +46,9 @@ dist-electron/
 android/
 ios/
 .capacitor/
+
+# Downloaded images (generated during import)
+public/images/drinks/*
+!public/images/drinks/.gitkeep
+public/images/ingredients/*
+!public/images/ingredients/.gitkeep
