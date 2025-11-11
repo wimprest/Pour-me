@@ -1,0 +1,163 @@
+import axios from 'axios';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+
+const client = axios.create({
+  baseURL: API_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// User APIs
+export const api = {
+  // Users
+  getUsers: async () => {
+    const { data } = await client.get('/users');
+    return data;
+  },
+
+  getUser: async (id: string) => {
+    const { data } = await client.get(`/users/${id}`);
+    return data;
+  },
+
+  createUser: async (userData: { username: string; email?: string }) => {
+    const { data } = await client.post('/users', userData);
+    return data;
+  },
+
+  // Ingredients
+  getIngredients: async (params?: { type?: string; category?: string; search?: string }) => {
+    const { data } = await client.get('/ingredients', { params });
+    return data;
+  },
+
+  createIngredient: async (ingredientData: any) => {
+    const { data } = await client.post('/ingredients', ingredientData);
+    return data;
+  },
+
+  // Inventory
+  getInventory: async (userId: string) => {
+    const { data } = await client.get(`/inventory/user/${userId}`);
+    return data;
+  },
+
+  addToInventory: async (inventoryData: any) => {
+    const { data } = await client.post('/inventory', inventoryData);
+    return data;
+  },
+
+  updateInventoryItem: async (id: string, updates: any) => {
+    const { data } = await client.put(`/inventory/${id}`, updates);
+    return data;
+  },
+
+  removeFromInventory: async (id: string) => {
+    const { data } = await client.delete(`/inventory/${id}`);
+    return data;
+  },
+
+  // Recipes
+  getRecipes: async (params?: any) => {
+    const { data } = await client.get('/recipes', { params });
+    return data;
+  },
+
+  getRecipe: async (id: string, userId?: string) => {
+    const { data } = await client.get(`/recipes/${id}`, {
+      params: userId ? { userId } : undefined,
+    });
+    return data;
+  },
+
+  getMakeableRecipes: async (userId: string) => {
+    const { data } = await client.get(`/recipes/makeable/${userId}`);
+    return data;
+  },
+
+  getRandomRecipe: async (userId?: string) => {
+    const { data } = await client.get('/recipes/random', {
+      params: userId ? { userId } : undefined,
+    });
+    return data;
+  },
+
+  // Favorites
+  getFavorites: async (userId: string) => {
+    const { data } = await client.get(`/favorites/user/${userId}`);
+    return data;
+  },
+
+  addFavorite: async (favoriteData: { userId: string; recipeId: string; notes?: string }) => {
+    const { data } = await client.post('/favorites', favoriteData);
+    return data;
+  },
+
+  removeFavorite: async (userId: string, recipeId: string) => {
+    const { data } = await client.delete(`/favorites/user/${userId}/recipe/${recipeId}`);
+    return data;
+  },
+
+  // Custom Recipes
+  getCustomRecipes: async (userId: string) => {
+    const { data } = await client.get(`/custom-recipes/user/${userId}`);
+    return data;
+  },
+
+  getCustomRecipe: async (id: string) => {
+    const { data } = await client.get(`/custom-recipes/${id}`);
+    return data;
+  },
+
+  createCustomRecipe: async (recipeData: any) => {
+    const { data } = await client.post('/custom-recipes', recipeData);
+    return data;
+  },
+
+  updateCustomRecipe: async (id: string, updates: any) => {
+    const { data } = await client.put(`/custom-recipes/${id}`, updates);
+    return data;
+  },
+
+  deleteCustomRecipe: async (id: string) => {
+    const { data } = await client.delete(`/custom-recipes/${id}`);
+    return data;
+  },
+
+  // Moods
+  getMoods: async () => {
+    const { data } = await client.get('/moods');
+    return data;
+  },
+
+  createMood: async (moodData: { name: string; description?: string; icon?: string }) => {
+    const { data } = await client.post('/moods', moodData);
+    return data;
+  },
+
+  // Flavor Profiles
+  getFlavorProfiles: async () => {
+    const { data } = await client.get('/flavors');
+    return data;
+  },
+
+  createFlavorProfile: async (flavorData: { name: string; description?: string }) => {
+    const { data } = await client.post('/flavors', flavorData);
+    return data;
+  },
+
+  // CocktailDB
+  importFromCocktailDB: async () => {
+    const { data } = await client.post('/cocktaildb/import');
+    return data;
+  },
+
+  searchCocktailDB: async (name: string) => {
+    const { data } = await client.get('/cocktaildb/search', { params: { name } });
+    return data;
+  },
+};
+
+export default client;

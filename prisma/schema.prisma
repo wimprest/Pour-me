@@ -1,0 +1,186 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  email     String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inventory    InventoryItem[]
+  favorites    Favorite[]
+  customRecipes CustomRecipe[]
+}
+
+model Ingredient {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  type        String   // e.g., "spirit", "mixer", "garnish", "liqueur"
+  category    String?  // e.g., "vodka", "rum", "whiskey", "juice", "soda"
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  inventory InventoryItem[]
+  recipeIngredients RecipeIngredient[]
+}
+
+model InventoryItem {
+  id           String   @id @default(uuid())
+  userId       String
+  ingredientId String
+  brand        String?  // e.g., "Skyy" for vodka, "Kahlua" for coffee liqueur
+  quantity     Float?   // Optional: track how much you have
+  unit         String?  // e.g., "ml", "oz", "bottle"
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, ingredientId, brand])
+}
+
+model Recipe {
+  id              String   @id @default(uuid())
+  cocktailDbId    String?  @unique // ID from TheCocktailDB
+  name            String
+  category        String?  // e.g., "Cocktail", "Shot", "Beer"
+  alcoholic       String?  // e.g., "Alcoholic", "Non alcoholic"
+  glass           String?  // Type of glass to serve in
+  instructions    String
+  imageUrl        String?
+  videoUrl        String?
+  tags            String?  // Comma-separated tags
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  ingredients RecipeIngredient[]
+  favorites   Favorite[]
+  moods       RecipeMood[]
+  flavors     RecipeFlavor[]
+}
+
+model RecipeIngredient {
+  id           String  @id @default(uuid())
+  recipeId     String
+  ingredientId String
+  measure      String? // e.g., "1 oz", "2 dashes", "Top with"
+  optional     Boolean @default(false)
+
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, ingredientId])
+}
+
+model CustomRecipe {
+  id           String   @id @default(uuid())
+  userId       String
+  name         String
+  category     String?
+  glass        String?
+  instructions String
+  imageUrl     String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients CustomRecipeIngredient[]
+  moods       CustomRecipeMood[]
+  flavors     CustomRecipeFlavor[]
+}
+
+model CustomRecipeIngredient {
+  id             String  @id @default(uuid())
+  customRecipeId String
+  ingredientName String
+  measure        String?
+  optional       Boolean @default(false)
+
+  customRecipe CustomRecipe @relation(fields: [customRecipeId], references: [id], onDelete: Cascade)
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  recipeId  String
+  notes     String?
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+}
+
+model Mood {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  icon        String?
+  createdAt   DateTime @default(now())
+
+  recipes       RecipeMood[]
+  customRecipes CustomRecipeMood[]
+}
+
+model RecipeMood {
+  recipeId String
+  moodId   String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  mood   Mood   @relation(fields: [moodId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, moodId])
+}
+
+model CustomRecipeMood {
+  customRecipeId String
+  moodId         String
+
+  customRecipe CustomRecipe @relation(fields: [customRecipeId], references: [id], onDelete: Cascade)
+  mood         Mood         @relation(fields: [moodId], references: [id], onDelete: Cascade)
+
+  @@id([customRecipeId, moodId])
+}
+
+model FlavorProfile {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  recipes       RecipeFlavor[]
+  customRecipes CustomRecipeFlavor[]
+}
+
+model RecipeFlavor {
+  recipeId       String
+  flavorProfileId String
+
+  recipe        Recipe        @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  flavorProfile FlavorProfile @relation(fields: [flavorProfileId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, flavorProfileId])
+}
+
+model CustomRecipeFlavor {
+  customRecipeId  String
+  flavorProfileId String
+
+  customRecipe  CustomRecipe  @relation(fields: [customRecipeId], references: [id], onDelete: Cascade)
+  flavorProfile FlavorProfile @relation(fields: [flavorProfileId], references: [id], onDelete: Cascade)
+
+  @@id([customRecipeId, flavorProfileId])
+}
