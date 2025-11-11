@@ -52,3 +52,8 @@ public/images/drinks/*
 !public/images/drinks/.gitkeep
 public/images/ingredients/*
 !public/images/ingredients/.gitkeep
+
+# Data bundles (generated for distribution)
+dist-bundle/
+temp-bundle/
+data/pourme-data.zip

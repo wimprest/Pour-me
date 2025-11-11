@@ -45,48 +45,61 @@ This app is designed to be **completely self-contained** and respectful of TheCo
 
 ### Installation
 
-1. **Clone the repository**
+**Choose one of two paths:**
+
+#### Option A: Quick Setup (With Pre-Populated Bundle) ⚡
+
+If this repository includes the data bundle (`data/pourme-data.zip`):
+
+```bash
+git clone <your-repo-url>
+cd Pour-me
+npm run setup:bundled
+npm run dev
+```
+
+**Done!** App ready in 1-2 minutes with all recipes and images pre-loaded. 🎉
+
+---
+
+#### Option B: Manual Import (Without Bundle)
+
+If you need to import data yourself:
+
+1. **Clone and install**
    ```bash
    git clone <your-repo-url>
    cd Pour-me
-   ```
-
-2. **Install dependencies**
-   ```bash
    npm install
    ```
 
-3. **Set up environment variables**
+2. **Set up environment**
    ```bash
    cp .env.example .env
    ```
 
-4. **Initialize the database**
+3. **Initialize database**
    ```bash
-   npm run prisma:generate
-   npm run prisma:migrate
+   npm run setup
    ```
 
-5. **Seed initial data (moods and flavor profiles)**
-   ```bash
-   npx tsx server/seed.ts
-   ```
-
-6. **Start the development servers**
+4. **Start development servers**
    ```bash
    npm run dev
    ```
+   - Vite dev server: http://localhost:3000
+   - Express API: http://localhost:3001
 
-   This will start:
-   - Vite dev server on http://localhost:3000
-   - Express API server on http://localhost:3001
-
-7. **Import recipes and images from TheCocktailDB**
-   - Open the app in your browser (http://localhost:3000)
+5. **Import recipes (one-time)**
+   - Open http://localhost:3000
    - Go to Settings
    - Click "Import Recipes Once"
-   - This downloads 600+ recipes AND all their images locally (takes 3-5 minutes)
-   - After import, the app works completely offline!
+   - Wait 3-5 minutes for 600+ recipes and images
+   - After import, app works completely offline!
+
+---
+
+**For Distributors**: See [DISTRIBUTION.md](DISTRIBUTION.md) for how to create and distribute the data bundle.
 
 ### Building for Production
 
