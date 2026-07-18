@@ -26,6 +26,11 @@ export default function Home() {
     enabled: !!currentUser,
   });
 
+  const { data: moods } = useQuery({
+    queryKey: ['moods'],
+    queryFn: api.getMoods,
+  });
+
   const handleRandomDrink = async () => {
     try {
       const randomRecipe = await api.getRandomRecipe();
@@ -60,11 +65,16 @@ export default function Home() {
       onClick: () => navigate('/recipes'),
     },
     {
-      title: 'Trending Moods',
-      description: 'Drinks by vibe',
+      title: 'Drinks by Mood',
+      description: 'Jump into a random vibe',
       icon: TrendingUp,
       color: 'bg-green-500',
-      onClick: () => navigate('/recipes?filter=moods'),
+      onClick: () => {
+        const mood = moods?.length
+          ? moods[Math.floor(Math.random() * moods.length)]
+          : null;
+        navigate(mood ? `/recipes?mood=${encodeURIComponent(mood.name)}` : '/recipes');
+      },
     },
   ];
 

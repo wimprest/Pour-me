@@ -148,6 +148,11 @@ export const api = {
     return data;
   },
 
+  updateFavorite: async (id: string, notes: string) => {
+    const { data } = await client.put(`/favorites/${id}`, { notes });
+    return data;
+  },
+
   removeFavorite: async (userId: string, recipeId: string) => {
     const { data } = await client.delete(`/favorites/user/${userId}/recipe/${recipeId}`);
     return data;

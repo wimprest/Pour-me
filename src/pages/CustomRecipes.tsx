@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Edit2 } from 'lucide-react';
 import { api, resolveImageUrl } from '../lib/api';
 import { useUserStore } from '../store/userStore';
 
@@ -8,6 +8,7 @@ export default function CustomRecipes() {
   const { currentUser } = useUserStore();
   const queryClient = useQueryClient();
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingRecipe, setEditingRecipe] = useState<any>(null);
 
   const { data: customRecipes, isLoading } = useQuery({
     queryKey: ['custom-recipes', currentUser?.id],
@@ -59,12 +60,20 @@ export default function CustomRecipes() {
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-gray-800 flex-1">{recipe.name}</h3>
                   <button
+                    onClick={() => setEditingRecipe(recipe)}
+                    className="text-gray-500 hover:text-primary-600 p-1"
+                    title="Edit recipe"
+                  >
+                    <Edit2 size={18} />
+                  </button>
+                  <button
                     onClick={() => {
                       if (confirm('Delete this recipe?')) {
                         deleteRecipeMutation.mutate(recipe.id);
                       }
                     }}
                     className="text-red-500 hover:text-red-700 p-1"
+                    title="Delete recipe"
                   >
                     <Trash2 size={18} />
                   </button>
@@ -120,27 +129,41 @@ export default function CustomRecipes() {
         </div>
       )}
 
-      {/* Create Modal */}
-      {showCreateModal && (
-        <CreateRecipeModal onClose={() => setShowCreateModal(false)} />
+      {/* Create / Edit Modal */}
+      {(showCreateModal || editingRecipe) && (
+        <RecipeFormModal
+          recipe={editingRecipe}
+          onClose={() => {
+            setShowCreateModal(false);
+            setEditingRecipe(null);
+          }}
+        />
       )}
     </div>
   );
 }
 
-function CreateRecipeModal({ onClose }: { onClose: () => void }) {
+function RecipeFormModal({ recipe, onClose }: { recipe?: any; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState('');
-  const [glass, setGlass] = useState('');
-  const [instructions, setInstructions] = useState('');
-  const [notes, setNotes] = useState('');
-  const [ingredients, setIngredients] = useState([
-    { ingredientName: '', measure: '' },
-  ]);
+  const [name, setName] = useState(recipe?.name || '');
+  const [category, setCategory] = useState(recipe?.category || '');
+  const [glass, setGlass] = useState(recipe?.glass || '');
+  const [instructions, setInstructions] = useState(recipe?.instructions || '');
+  const [notes, setNotes] = useState(recipe?.notes || '');
+  const [ingredients, setIngredients] = useState<
+    { ingredientName: string; measure: string }[]
+  >(
+    recipe?.ingredients?.length
+      ? recipe.ingredients.map((ing: any) => ({
+          ingredientName: ing.ingredientName,
+          measure: ing.measure || '',
+        }))
+      : [{ ingredientName: '', measure: '' }]
+  );
 
-  const createRecipeMutation = useMutation({
-    mutationFn: api.createCustomRecipe,
+  const saveRecipeMutation = useMutation({
+    mutationFn: (payload: any) =>
+      recipe ? api.updateCustomRecipe(recipe.id, payload) : api.createCustomRecipe(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-recipes'] });
       onClose();
@@ -150,13 +173,13 @@ function CreateRecipeModal({ onClose }: { onClose: () => void }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    createRecipeMutation.mutate({
+    saveRecipeMutation.mutate({
       name,
       category: category || undefined,
       glass: glass || undefined,
       instructions,
       notes: notes || undefined,
-      ingredients: ingredients.filter((ing) => ing.ingredientName),
+      ingredients: ingredients.filter((ing: any) => ing.ingredientName),
     });
   };
 
@@ -177,7 +200,9 @@ function CreateRecipeModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-y-auto">
       <div className="bg-white rounded-lg max-w-2xl w-full p-6 my-8">
-        <h3 className="text-xl font-bold mb-4">Create Custom Recipe</h3>
+        <h3 className="text-xl font-bold mb-4">
+          {recipe ? 'Edit Custom Recipe' : 'Create Custom Recipe'}
+        </h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -296,8 +321,16 @@ function CreateRecipeModal({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="flex gap-2">
-            <button type="submit" className="btn btn-primary flex-1">
-              Create Recipe
+            <button
+              type="submit"
+              disabled={saveRecipeMutation.isPending}
+              className="btn btn-primary flex-1"
+            >
+              {saveRecipeMutation.isPending
+                ? 'Saving...'
+                : recipe
+                  ? 'Save Changes'
+                  : 'Create Recipe'}
             </button>
             <button type="button" onClick={onClose} className="btn btn-secondary">
               Cancel

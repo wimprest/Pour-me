@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Heart, ArrowLeft, Wine } from 'lucide-react';
@@ -35,6 +36,21 @@ export default function RecipeDetail() {
 
   const removeFavoriteMutation = useMutation({
     mutationFn: () => api.removeFavorite(currentUser!.id, id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recipe', id] });
+      queryClient.invalidateQueries({ queryKey: ['favorites'] });
+    },
+  });
+
+  // Personal notes on a favorited recipe ("use less lime next time")
+  const favorite = recipe?.favorites?.[0];
+  const [noteDraft, setNoteDraft] = useState('');
+  useEffect(() => {
+    setNoteDraft(favorite?.notes || '');
+  }, [favorite?.id, favorite?.notes]);
+
+  const updateNotesMutation = useMutation({
+    mutationFn: () => api.updateFavorite(favorite.id, noteDraft),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['recipe', id] });
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
@@ -139,6 +155,31 @@ export default function RecipeDetail() {
               </span>
             ))}
           </div>
+
+          {/* Personal notes (only when favorited) */}
+          {isFavorited && (
+            <div className="mb-6 bg-red-50 rounded-lg p-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                My Notes
+              </label>
+              <textarea
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                className="input"
+                rows={2}
+                placeholder="e.g. Go easy on the simple syrup, add extra lime"
+              />
+              {noteDraft !== (favorite?.notes || '') && (
+                <button
+                  onClick={() => updateNotesMutation.mutate()}
+                  disabled={updateNotesMutation.isPending}
+                  className="btn btn-primary mt-2"
+                >
+                  {updateNotesMutation.isPending ? 'Saving...' : 'Save Notes'}
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Ingredients */}
           <div className="mb-6">

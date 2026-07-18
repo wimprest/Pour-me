@@ -145,7 +145,7 @@ router.post('/', async (req, res) => {
 // Update custom recipe (own recipes only)
 router.put('/:id', async (req, res) => {
   try {
-    const { name, category, glass, instructions, imageUrl, notes } = req.body;
+    const { name, category, glass, instructions, imageUrl, notes, ingredients } = req.body;
 
     const existing = await prisma.customRecipe.findUnique({ where: { id: req.params.id } });
     if (existing && existing.userId !== req.user!.id && !req.user!.isAdmin) {
@@ -163,6 +163,24 @@ router.put('/:id', async (req, res) => {
         notes,
       },
     });
+
+    // Replace the ingredient list when one is provided
+    if (Array.isArray(ingredients)) {
+      await prisma.customRecipeIngredient.deleteMany({
+        where: { customRecipeId: recipe.id },
+      });
+      for (const ing of ingredients) {
+        if (!ing.ingredientName) continue;
+        await prisma.customRecipeIngredient.create({
+          data: {
+            customRecipeId: recipe.id,
+            ingredientName: ing.ingredientName,
+            measure: ing.measure,
+            optional: ing.optional || false,
+          },
+        });
+      }
+    }
 
     res.json(recipe);
   } catch (error: any) {

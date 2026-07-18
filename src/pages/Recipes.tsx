@@ -10,10 +10,12 @@ export default function Recipes() {
   const { currentUser } = useUserStore();
   const [searchParams] = useSearchParams();
   const filterParam = searchParams.get('filter');
+  const moodParam = searchParams.get('mood');
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [ingredientFilter, setIngredientFilter] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedMood, setSelectedMood] = useState('all');
+  const [selectedMood, setSelectedMood] = useState(moodParam || 'all');
   const [selectedFlavor, setSelectedFlavor] = useState('all');
   const [showMakeable, setShowMakeable] = useState(filterParam === 'makeable');
 
@@ -46,6 +48,13 @@ export default function Recipes() {
       recipe.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       recipe.instructions?.toLowerCase().includes(searchTerm.toLowerCase());
 
+    const ingredientTerm = ingredientFilter.trim().toLowerCase();
+    const matchesIngredient =
+      !ingredientTerm ||
+      recipe.ingredients?.some((ri: any) =>
+        ri.ingredient?.name?.toLowerCase().includes(ingredientTerm)
+      );
+
     const matchesCategory =
       selectedCategory === 'all' || recipe.category === selectedCategory;
 
@@ -57,7 +66,7 @@ export default function Recipes() {
       selectedFlavor === 'all' ||
       recipe.flavors?.some((f: any) => f.flavorProfile.name === selectedFlavor);
 
-    return matchesSearch && matchesCategory && matchesMood && matchesFlavor;
+    return matchesSearch && matchesIngredient && matchesCategory && matchesMood && matchesFlavor;
   });
 
   const categories: string[] = Array.from(
@@ -113,7 +122,15 @@ export default function Recipes() {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <input
+            type="text"
+            placeholder="Base ingredient (vodka, rum...)"
+            value={ingredientFilter}
+            onChange={(e) => setIngredientFilter(e.target.value)}
+            className="input"
+          />
+
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
