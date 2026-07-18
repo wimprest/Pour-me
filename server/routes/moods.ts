@@ -1,5 +1,6 @@
 import express from 'express';
 import { prisma } from '../index.js';
+import { requireAdmin } from '../auth.js';
 
 const router = express.Router();
 
@@ -50,8 +51,8 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// Create mood
-router.post('/', async (req, res) => {
+// Create mood (shared taxonomy — admin only)
+router.post('/', requireAdmin, async (req, res) => {
   try {
     const { name, description, icon } = req.body;
 

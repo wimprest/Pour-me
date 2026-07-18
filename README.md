@@ -12,20 +12,36 @@ Your personal cocktail companion - manage your bar inventory, discover new recip
 - 🍓 **Flavor Profiles**: Search by taste (Fruity, Bitter, Sweet, Tropical, etc.)
 - ⭐ **Favorites**: Save your go-to recipes
 - 📝 **Custom Recipes**: Add your own signature creations
-- 👥 **Multi-User**: Each installation supports multiple users with separate inventories
-- 📱 **Cross-Platform**: Works on Windows, Mac, Linux, iOS, and Android
+- 👥 **Multi-User Accounts**: Real login. Create accounts for friends — each person gets
+  their own inventory, favorites, and custom recipes, isolated from everyone else's
+- 🔐 **Admin-Managed**: No open signup. The admin (you) creates accounts from Settings
+- 🌐 **Web-Hostable**: Deploys as a single Node process serving both the app and the API
 
-## Offline-First Design
+## Self-Contained Design
 
 This app is designed to be **completely self-contained** and respectful of TheCocktailDB's resources:
 
-- 🔄 **One-Time Import**: Download all recipes and images once during setup
-- 💾 **Local Storage**: Everything (recipes, images, data) stored in your local SQLite database
-- 🚫 **No Ongoing API Calls**: After import, zero internet connectivity required
-- ⚡ **Fast & Private**: All operations happen locally on your device
+- 🔄 **One-Time Import**: Download all recipes and images once during setup (admin-only action)
+- 💾 **Local Storage**: Everything (recipes, images, data) stored in the server's SQLite database
+- 🏷️ **Auto-Tagging**: Every imported recipe is automatically classified into moods and flavor profiles
+- 🚫 **No Ongoing API Calls**: After import, TheCocktailDB is never contacted again
 - 🤝 **Ethical**: Respects TheCocktailDB's bandwidth and API limits
 
 **Storage Requirements**: ~50-100MB for all recipes and images.
+
+## Accounts & First Run
+
+The first time the app starts with an empty database, it shows a **"create your admin
+account"** screen — whoever completes it becomes the admin. After that:
+
+1. The admin imports the recipe database once (Settings → Import Recipes Once)
+2. The admin creates accounts for friends (Settings → Friends & Accounts) with a
+   temporary password
+3. Friends sign in, change their password (Settings → Change Password), and build
+   their own bar
+
+Every account's inventory, favorites, and custom recipes are private — the API enforces
+ownership on every request, so one user can never read or modify another's data.
 
 ## Tech Stack
 
@@ -101,42 +117,40 @@ If you need to import data yourself:
 
 **For Distributors**: See [DISTRIBUTION.md](DISTRIBUTION.md) for how to create and distribute the data bundle.
 
-### Building for Production
+## Deploying to the Web (primary target)
 
-#### Web Application
+The app deploys as a **single Node process**: Express serves the API, the drink
+images, *and* the built React frontend.
+
 ```bash
-npm run build
-npm run build:server
+npm run setup          # install deps, run migrations, seed moods/flavors
+npm run build:all      # build frontend (dist/) and server (dist-server/)
+JWT_SECRET=<long-random-string> NODE_ENV=production npm start
 ```
 
-#### Desktop (Electron)
+Then visit the site, create your admin account on the first-run screen, and run the
+recipe import from Settings.
+
+**Hosting requirements:**
+- Any host that runs a persistent Node process with a **persistent disk** — a small
+  VPS (Hetzner/DigitalOcean), Fly.io with a volume, Railway with a volume, etc.
+- **Not serverless** (Vercel/Netlify functions won't work as-is): the SQLite database
+  and downloaded images live on the local filesystem.
+- Put it behind HTTPS (Caddy or nginx + Let's Encrypt, or your host's built-in TLS).
+  The auth cookie is marked `secure` in production, so HTTPS is required for login.
+- Set `JWT_SECRET` to a long random string. Back up `prisma/dev.db` and
+  `public/images/` — that's the entire application state.
+
+### Desktop (Electron) — secondary
+
 ```bash
-npm run build
-npm run build:server
+npm run build:all
 npm run electron:build
 ```
 
-The built application will be in the `dist/` folder.
-
-#### Mobile (Capacitor)
-
-**iOS:**
-```bash
-npm install @capacitor/ios
-npx cap add ios
-npm run build
-npx cap sync
-npx cap open ios
-```
-
-**Android:**
-```bash
-npm install @capacitor/android
-npx cap add android
-npm run build
-npx cap sync
-npx cap open android
-```
+Note: the Electron build needs `VITE_API_URL=http://localhost:3001/api` set at build
+time (the web build uses same-origin paths), and packaging still has known rough
+edges (database location, bundled Node). The web deployment is the supported path.
 
 ## Project Structure
 

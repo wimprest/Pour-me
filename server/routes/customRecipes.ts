@@ -1,10 +1,11 @@
 import express from 'express';
 import { prisma } from '../index.js';
+import { requireSelfOrAdmin } from '../auth.js';
 
 const router = express.Router();
 
-// Get user's custom recipes
-router.get('/user/:userId', async (req, res) => {
+// Get user's custom recipes (own, or any user's if admin)
+router.get('/user/:userId', requireSelfOrAdmin(), async (req, res) => {
   try {
     const recipes = await prisma.customRecipe.findMany({
       where: {
@@ -64,11 +65,10 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// Create custom recipe
+// Create custom recipe (always the caller's own)
 router.post('/', async (req, res) => {
   try {
     const {
-      userId,
       name,
       category,
       glass,
@@ -79,9 +79,10 @@ router.post('/', async (req, res) => {
       moods,
       flavors,
     } = req.body;
+    const userId = req.user!.id;
 
-    if (!userId || !name || !instructions) {
-      return res.status(400).json({ error: 'userId, name, and instructions are required' });
+    if (!name || !instructions) {
+      return res.status(400).json({ error: 'name and instructions are required' });
     }
 
     const recipe = await prisma.customRecipe.create({
@@ -141,10 +142,15 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Update custom recipe
+// Update custom recipe (own recipes only)
 router.put('/:id', async (req, res) => {
   try {
     const { name, category, glass, instructions, imageUrl, notes } = req.body;
+
+    const existing = await prisma.customRecipe.findUnique({ where: { id: req.params.id } });
+    if (existing && existing.userId !== req.user!.id && !req.user!.isAdmin) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
 
     const recipe = await prisma.customRecipe.update({
       where: { id: req.params.id },
@@ -168,9 +174,14 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// Delete custom recipe
+// Delete custom recipe (own recipes only)
 router.delete('/:id', async (req, res) => {
   try {
+    const existing = await prisma.customRecipe.findUnique({ where: { id: req.params.id } });
+    if (existing && existing.userId !== req.user!.id && !req.user!.isAdmin) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
     await prisma.customRecipe.delete({
       where: { id: req.params.id },
     });

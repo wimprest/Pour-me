@@ -12,7 +12,7 @@ export default function RecipeDetail() {
 
   const { data: recipe, isLoading } = useQuery({
     queryKey: ['recipe', id, currentUser?.id],
-    queryFn: () => api.getRecipe(id!, currentUser?.id),
+    queryFn: () => api.getRecipe(id!),
     enabled: !!id && !!currentUser,
   });
 
@@ -25,7 +25,6 @@ export default function RecipeDetail() {
   const addFavoriteMutation = useMutation({
     mutationFn: () =>
       api.addFavorite({
-        userId: currentUser!.id,
         recipeId: id!,
       }),
     onSuccess: () => {

@@ -151,10 +151,7 @@ export default function Inventory() {
         <AddInventoryModal
           allIngredients={allIngredients}
           onClose={() => setShowAddModal(false)}
-          onAdd={(data: any) => addToInventoryMutation.mutate({
-            ...data,
-            userId: currentUser!.id,
-          })}
+          onAdd={(data: any) => addToInventoryMutation.mutate(data)}
         />
       )}
     </div>

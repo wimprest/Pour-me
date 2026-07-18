@@ -8,17 +8,18 @@ import RecipeDetail from './pages/RecipeDetail';
 import Favorites from './pages/Favorites';
 import CustomRecipes from './pages/CustomRecipes';
 import Settings from './pages/Settings';
+import Login from './pages/Login';
 import { useUserStore } from './store/userStore';
 
 function App() {
-  const { currentUser, initUser } = useUserStore();
+  const { currentUser, initialized, initUser } = useUserStore();
 
   useEffect(() => {
-    // Initialize or load user
+    // Check for an existing session
     initUser();
   }, [initUser]);
 
-  if (!currentUser) {
+  if (!initialized) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-primary-100">
         <div className="text-center">
@@ -27,6 +28,10 @@ function App() {
         </div>
       </div>
     );
+  }
+
+  if (!currentUser) {
+    return <Login />;
   }
 
   return (

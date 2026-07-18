@@ -1,10 +1,11 @@
 import express from 'express';
 import { prisma } from '../index.js';
+import { requireSelfOrAdmin } from '../auth.js';
 
 const router = express.Router();
 
-// Get user's favorites
-router.get('/user/:userId', async (req, res) => {
+// Get user's favorites (own, or any user's if admin)
+router.get('/user/:userId', requireSelfOrAdmin(), async (req, res) => {
   try {
     const favorites = await prisma.favorite.findMany({
       where: {
@@ -42,13 +43,14 @@ router.get('/user/:userId', async (req, res) => {
   }
 });
 
-// Add recipe to favorites
+// Add recipe to favorites (always the caller's own)
 router.post('/', async (req, res) => {
   try {
-    const { userId, recipeId, notes } = req.body;
+    const { recipeId, notes } = req.body;
+    const userId = req.user!.id;
 
-    if (!userId || !recipeId) {
-      return res.status(400).json({ error: 'userId and recipeId are required' });
+    if (!recipeId) {
+      return res.status(400).json({ error: 'recipeId is required' });
     }
 
     const favorite = await prisma.favorite.create({
@@ -72,10 +74,15 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Update favorite notes
+// Update favorite notes (own favorites only)
 router.put('/:id', async (req, res) => {
   try {
     const { notes } = req.body;
+
+    const existing = await prisma.favorite.findUnique({ where: { id: req.params.id } });
+    if (existing && existing.userId !== req.user!.id && !req.user!.isAdmin) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
 
     const favorite = await prisma.favorite.update({
       where: { id: req.params.id },
@@ -92,9 +99,14 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// Remove from favorites
+// Remove from favorites (own favorites only)
 router.delete('/:id', async (req, res) => {
   try {
+    const existing = await prisma.favorite.findUnique({ where: { id: req.params.id } });
+    if (existing && existing.userId !== req.user!.id && !req.user!.isAdmin) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
     await prisma.favorite.delete({
       where: { id: req.params.id },
     });
@@ -109,8 +121,8 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-// Remove by userId and recipeId
-router.delete('/user/:userId/recipe/:recipeId', async (req, res) => {
+// Remove by userId and recipeId (own favorites only)
+router.delete('/user/:userId/recipe/:recipeId', requireSelfOrAdmin(), async (req, res) => {
   try {
     const { userId, recipeId } = req.params;
 

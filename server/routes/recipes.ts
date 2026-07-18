@@ -1,12 +1,14 @@
 import express from 'express';
 import { prisma } from '../index.js';
+import { requireAdmin, requireSelfOrAdmin } from '../auth.js';
 
 const router = express.Router();
 
 // Get all recipes with filters
 router.get('/', async (req, res) => {
   try {
-    const { search, category, alcoholic, ingredient, mood, flavor, userId } = req.query;
+    const { search, category, alcoholic, ingredient, mood, flavor } = req.query;
+    const userId = req.user!.id;
 
     const where: any = {};
 
@@ -75,11 +77,11 @@ router.get('/', async (req, res) => {
             flavorProfile: true,
           },
         },
-        favorites: userId ? {
+        favorites: {
           where: {
-            userId: userId as string,
+            userId,
           },
-        } : false,
+        },
       },
       orderBy: {
         name: 'asc',
@@ -93,8 +95,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Get makeable recipes based on user inventory
-router.get('/makeable/:userId', async (req, res) => {
+// Get makeable recipes based on user inventory (own, or any user's if admin)
+router.get('/makeable/:userId', requireSelfOrAdmin(), async (req, res) => {
   try {
     const userId = req.params.userId;
 
@@ -143,7 +145,7 @@ router.get('/makeable/:userId', async (req, res) => {
 // Get random recipe
 router.get('/random', async (req, res) => {
   try {
-    const { userId } = req.query;
+    const userId = req.user!.id;
 
     // Count total recipes
     const count = await prisma.recipe.count();
@@ -175,11 +177,11 @@ router.get('/random', async (req, res) => {
             flavorProfile: true,
           },
         },
-        favorites: userId ? {
+        favorites: {
           where: {
-            userId: userId as string,
+            userId,
           },
-        } : false,
+        },
       },
     });
 
@@ -193,7 +195,7 @@ router.get('/random', async (req, res) => {
 // Get recipe by ID
 router.get('/:id', async (req, res) => {
   try {
-    const { userId } = req.query;
+    const userId = req.user!.id;
 
     const recipe = await prisma.recipe.findUnique({
       where: { id: req.params.id },
@@ -213,11 +215,11 @@ router.get('/:id', async (req, res) => {
             flavorProfile: true,
           },
         },
-        favorites: userId ? {
+        favorites: {
           where: {
-            userId: userId as string,
+            userId,
           },
-        } : false,
+        },
       },
     });
 
@@ -231,8 +233,8 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// Create recipe (admin/import)
-router.post('/', async (req, res) => {
+// Create a stock recipe (shared catalog — admin only; friends use custom recipes)
+router.post('/', requireAdmin, async (req, res) => {
   try {
     const {
       name,

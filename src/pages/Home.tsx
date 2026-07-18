@@ -28,7 +28,7 @@ export default function Home() {
 
   const handleRandomDrink = async () => {
     try {
-      const randomRecipe = await api.getRandomRecipe(currentUser?.id);
+      const randomRecipe = await api.getRandomRecipe();
       if (randomRecipe) {
         navigate(`/recipes/${randomRecipe.id}`);
       }

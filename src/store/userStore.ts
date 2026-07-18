@@ -1,66 +1,60 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { api } from '../lib/api';
 
 interface User {
   id: string;
   username: string;
   email?: string;
+  isAdmin: boolean;
 }
 
 interface UserState {
   currentUser: User | null;
-  setCurrentUser: (user: User | null) => void;
+  /** True once we've asked the server whether a session exists. */
+  initialized: boolean;
+  /** True when no accounts exist yet and the first-run setup screen should show. */
+  needsSetup: boolean;
   initUser: () => Promise<void>;
-  logout: () => void;
+  login: (username: string, password: string) => Promise<void>;
+  setupAdmin: (username: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
 }
 
-export const useUserStore = create<UserState>()(
-  persist(
-    (set, get) => ({
-      currentUser: null,
+export const useUserStore = create<UserState>()((set) => ({
+  currentUser: null,
+  initialized: false,
+  needsSetup: false,
 
-      setCurrentUser: (user) => set({ currentUser: user }),
-
-      initUser: async () => {
-        const state = get();
-
-        // If user already exists in store, we're done
-        if (state.currentUser) {
-          return;
-        }
-
-        try {
-          // Try to get users from API
-          const users = await api.getUsers();
-
-          if (users && users.length > 0) {
-            // Use first user (in a real app, you'd have login)
-            set({ currentUser: users[0] });
-          } else {
-            // Create a default user
-            const newUser = await api.createUser({
-              username: 'default',
-              email: 'user@pourme.app',
-            });
-            set({ currentUser: newUser });
-          }
-        } catch (error) {
-          console.error('Failed to initialize user:', error);
-          // Create offline-first user
-          set({
-            currentUser: {
-              id: 'offline-user',
-              username: 'Offline User',
-            },
-          });
-        }
-      },
-
-      logout: () => set({ currentUser: null }),
-    }),
-    {
-      name: 'pour-me-user',
+  initUser: async () => {
+    try {
+      const user = await api.me();
+      set({ currentUser: user, initialized: true, needsSetup: false });
+    } catch {
+      // Not signed in — find out if this is a fresh install
+      try {
+        const { needsSetup } = await api.getAuthStatus();
+        set({ currentUser: null, initialized: true, needsSetup });
+      } catch {
+        set({ currentUser: null, initialized: true, needsSetup: false });
+      }
     }
-  )
-);
+  },
+
+  login: async (username, password) => {
+    const user = await api.login({ username, password });
+    set({ currentUser: user, needsSetup: false });
+  },
+
+  setupAdmin: async (username, password) => {
+    const user = await api.setup({ username, password });
+    set({ currentUser: user, needsSetup: false });
+  },
+
+  logout: async () => {
+    try {
+      await api.logout();
+    } finally {
+      set({ currentUser: null });
+    }
+  },
+}));

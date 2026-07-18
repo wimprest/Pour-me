@@ -6,9 +6,12 @@ import {
   Heart,
   PlusCircle,
   Settings as SettingsIcon,
+  LogOut,
 } from 'lucide-react';
+import { useUserStore } from '../store/userStore';
 
 export default function Layout() {
+  const { currentUser, logout } = useUserStore();
   const navItems = [
     { to: '/', icon: Home, label: 'Home' },
     { to: '/inventory', icon: Package, label: 'Inventory' },
@@ -22,9 +25,19 @@ export default function Layout() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg">
-        <div className="container mx-auto px-4 py-4">
-          <h1 className="text-3xl font-bold">🍸 Pour Me</h1>
-          <p className="text-primary-100 text-sm">Your personal cocktail companion</p>
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">🍸 Pour Me</h1>
+            <p className="text-primary-100 text-sm">Your personal cocktail companion</p>
+          </div>
+          <button
+            onClick={() => logout()}
+            className="flex items-center space-x-2 text-primary-100 hover:text-white transition-colors"
+            title="Sign out"
+          >
+            <span className="text-sm hidden sm:inline">{currentUser?.username}</span>
+            <LogOut size={20} />
+          </button>
         </div>
       </header>
 

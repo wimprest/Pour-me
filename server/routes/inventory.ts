@@ -1,10 +1,11 @@
 import express from 'express';
 import { prisma } from '../index.js';
+import { requireSelfOrAdmin } from '../auth.js';
 
 const router = express.Router();
 
-// Get user's inventory
-router.get('/user/:userId', async (req, res) => {
+// Get user's inventory (own, or any user's if admin)
+router.get('/user/:userId', requireSelfOrAdmin(), async (req, res) => {
   try {
     const inventory = await prisma.inventoryItem.findMany({
       where: {
@@ -26,13 +27,14 @@ router.get('/user/:userId', async (req, res) => {
   }
 });
 
-// Add item to inventory
+// Add item to inventory (always the caller's own — identity comes from the session)
 router.post('/', async (req, res) => {
   try {
-    const { userId, ingredientId, brand, quantity, unit, notes } = req.body;
+    const { ingredientId, brand, quantity, unit, notes } = req.body;
+    const userId = req.user!.id;
 
-    if (!userId || !ingredientId) {
-      return res.status(400).json({ error: 'userId and ingredientId are required' });
+    if (!ingredientId) {
+      return res.status(400).json({ error: 'ingredientId is required' });
     }
 
     const item = await prisma.inventoryItem.create({
@@ -59,10 +61,15 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Update inventory item
+// Update inventory item (own items only)
 router.put('/:id', async (req, res) => {
   try {
     const { brand, quantity, unit, notes } = req.body;
+
+    const existing = await prisma.inventoryItem.findUnique({ where: { id: req.params.id } });
+    if (existing && existing.userId !== req.user!.id && !req.user!.isAdmin) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
 
     const item = await prisma.inventoryItem.update({
       where: { id: req.params.id },
@@ -87,9 +94,14 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// Delete inventory item
+// Delete inventory item (own items only)
 router.delete('/:id', async (req, res) => {
   try {
+    const existing = await prisma.inventoryItem.findUnique({ where: { id: req.params.id } });
+    if (existing && existing.userId !== req.user!.id && !req.user!.isAdmin) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
     await prisma.inventoryItem.delete({
       where: { id: req.params.id },
     });

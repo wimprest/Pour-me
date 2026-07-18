@@ -19,7 +19,7 @@ export default function Recipes() {
 
   const { data: recipes, isLoading } = useQuery({
     queryKey: ['recipes', currentUser?.id],
-    queryFn: () => api.getRecipes({ userId: currentUser?.id }),
+    queryFn: () => api.getRecipes(),
     enabled: !!currentUser,
   });
 

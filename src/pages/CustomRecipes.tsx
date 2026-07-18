@@ -129,7 +129,6 @@ export default function CustomRecipes() {
 }
 
 function CreateRecipeModal({ onClose }: { onClose: () => void }) {
-  const { currentUser } = useUserStore();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
@@ -152,7 +151,6 @@ function CreateRecipeModal({ onClose }: { onClose: () => void }) {
     e.preventDefault();
 
     createRecipeMutation.mutate({
-      userId: currentUser!.id,
       name,
       category: category || undefined,
       glass: glass || undefined,

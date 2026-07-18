@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+// Same-origin by default: in dev the Vite proxy forwards /api and /images to
+// the Express server; in production Express serves the frontend itself.
+// Set VITE_API_URL only when the API lives on a different origin (e.g. Electron).
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 const API_ORIGIN = API_URL.replace(/\/api\/?$/, '');
 
 /**
@@ -16,6 +19,7 @@ export function resolveImageUrl(url?: string | null): string | undefined {
 
 const client = axios.create({
   baseURL: API_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -23,7 +27,38 @@ const client = axios.create({
 
 // User APIs
 export const api = {
-  // Users
+  // Auth
+  getAuthStatus: async () => {
+    const { data } = await client.get('/auth/status');
+    return data as { needsSetup: boolean };
+  },
+
+  setup: async (credentials: { username: string; password: string }) => {
+    const { data } = await client.post('/auth/setup', credentials);
+    return data;
+  },
+
+  login: async (credentials: { username: string; password: string }) => {
+    const { data } = await client.post('/auth/login', credentials);
+    return data;
+  },
+
+  logout: async () => {
+    const { data } = await client.post('/auth/logout');
+    return data;
+  },
+
+  me: async () => {
+    const { data } = await client.get('/auth/me');
+    return data;
+  },
+
+  changePassword: async (payload: { currentPassword: string; newPassword: string }) => {
+    const { data } = await client.put('/auth/password', payload);
+    return data;
+  },
+
+  // Users (admin)
   getUsers: async () => {
     const { data } = await client.get('/users');
     return data;
@@ -34,8 +69,18 @@ export const api = {
     return data;
   },
 
-  createUser: async (userData: { username: string; email?: string }) => {
+  createUser: async (userData: {
+    username: string;
+    password: string;
+    email?: string;
+    isAdmin?: boolean;
+  }) => {
     const { data } = await client.post('/users', userData);
+    return data;
+  },
+
+  deleteUser: async (id: string) => {
+    const { data } = await client.delete(`/users/${id}`);
     return data;
   },
 
@@ -77,10 +122,8 @@ export const api = {
     return data;
   },
 
-  getRecipe: async (id: string, userId?: string) => {
-    const { data } = await client.get(`/recipes/${id}`, {
-      params: userId ? { userId } : undefined,
-    });
+  getRecipe: async (id: string) => {
+    const { data } = await client.get(`/recipes/${id}`);
     return data;
   },
 
@@ -89,10 +132,8 @@ export const api = {
     return data;
   },
 
-  getRandomRecipe: async (userId?: string) => {
-    const { data } = await client.get('/recipes/random', {
-      params: userId ? { userId } : undefined,
-    });
+  getRandomRecipe: async () => {
+    const { data } = await client.get('/recipes/random');
     return data;
   },
 
@@ -102,7 +143,7 @@ export const api = {
     return data;
   },
 
-  addFavorite: async (favoriteData: { userId: string; recipeId: string; notes?: string }) => {
+  addFavorite: async (favoriteData: { recipeId: string; notes?: string }) => {
     const { data } = await client.post('/favorites', favoriteData);
     return data;
   },
