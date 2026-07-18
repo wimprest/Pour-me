@@ -160,10 +160,18 @@ function RecipeFormModal({ recipe, onClose }: { recipe?: any; onClose: () => voi
         }))
       : [{ ingredientName: '', measure: '' }]
   );
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   const saveRecipeMutation = useMutation({
-    mutationFn: (payload: any) =>
-      recipe ? api.updateCustomRecipe(recipe.id, payload) : api.createCustomRecipe(payload),
+    mutationFn: async (payload: any) => {
+      const saved = recipe
+        ? await api.updateCustomRecipe(recipe.id, payload)
+        : await api.createCustomRecipe(payload);
+      if (imageFile) {
+        await api.uploadCustomRecipeImage(saved.id, imageFile);
+      }
+      return saved;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-recipes'] });
       onClose();
@@ -318,6 +326,35 @@ function RecipeFormModal({ recipe, onClose }: { recipe?: any; onClose: () => voi
               rows={2}
               placeholder="Any special notes or variations..."
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Photo
+            </label>
+            {recipe?.imageUrl && !imageFile && (
+              <img
+                src={resolveImageUrl(recipe.imageUrl)}
+                alt={recipe.name}
+                className="w-full h-32 object-cover rounded-lg mb-2"
+              />
+            )}
+            {imageFile && (
+              <img
+                src={URL.createObjectURL(imageFile)}
+                alt="Preview"
+                className="w-full h-32 object-cover rounded-lg mb-2"
+              />
+            )}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+              className="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary-100 file:text-primary-700 hover:file:bg-primary-200"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              JPEG, PNG, or WebP, up to 5MB. Snap a photo of your creation!
+            </p>
           </div>
 
           <div className="flex gap-2">

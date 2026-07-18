@@ -184,6 +184,15 @@ export const api = {
     return data;
   },
 
+  uploadCustomRecipeImage: async (id: string, file: File) => {
+    const form = new FormData();
+    form.append('image', file);
+    const { data } = await client.post(`/custom-recipes/${id}/image`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
+  },
+
   // Moods
   getMoods: async () => {
     const { data } = await client.get('/moods');

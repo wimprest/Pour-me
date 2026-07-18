@@ -53,6 +53,10 @@ public/images/drinks/*
 public/images/ingredients/*
 !public/images/ingredients/.gitkeep
 
+# User-uploaded custom recipe photos
+public/images/custom/*
+!public/images/custom/.gitkeep
+
 # Data bundles (generated for distribution)
 dist-bundle/
 temp-bundle/

@@ -1,8 +1,36 @@
 import express from 'express';
+import multer from 'multer';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { prisma } from '../index.js';
 import { requireSelfOrAdmin } from '../auth.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const router = express.Router();
+
+// Uploaded photos live next to the imported drink images and are served by
+// the same /images static route
+const CUSTOM_IMAGES_DIR = path.join(__dirname, '../../public/images/custom');
+const EXT_BY_MIME: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+};
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+function removeCustomRecipeImages(recipeId: string) {
+  for (const ext of Object.values(EXT_BY_MIME)) {
+    const file = path.join(CUSTOM_IMAGES_DIR, `${recipeId}${ext}`);
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+  }
+}
 
 // Get user's custom recipes (own, or any user's if admin)
 router.get('/user/:userId', requireSelfOrAdmin(), async (req, res) => {
@@ -192,6 +220,44 @@ router.put('/:id', async (req, res) => {
   }
 });
 
+// Upload or replace a photo for a custom recipe (own recipes only)
+router.post('/:id/image', upload.single('image'), async (req, res) => {
+  try {
+    const existing = await prisma.customRecipe.findUnique({ where: { id: req.params.id } });
+    if (!existing) {
+      return res.status(404).json({ error: 'Custom recipe not found' });
+    }
+    if (existing.userId !== req.user!.id && !req.user!.isAdmin) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ error: 'No image file provided' });
+    }
+
+    const ext = EXT_BY_MIME[req.file.mimetype];
+    if (!ext) {
+      return res.status(400).json({ error: 'Only JPEG, PNG, and WebP images are supported' });
+    }
+
+    fs.mkdirSync(CUSTOM_IMAGES_DIR, { recursive: true });
+    // Replace any previous photo (possibly with a different extension)
+    removeCustomRecipeImages(existing.id);
+    fs.writeFileSync(path.join(CUSTOM_IMAGES_DIR, `${existing.id}${ext}`), req.file.buffer);
+
+    const imageUrl = `/images/custom/${existing.id}${ext}`;
+    await prisma.customRecipe.update({
+      where: { id: existing.id },
+      data: { imageUrl },
+    });
+
+    res.json({ imageUrl });
+  } catch (error) {
+    console.error('Error uploading custom recipe image:', error);
+    res.status(500).json({ error: 'Failed to upload image' });
+  }
+});
+
 // Delete custom recipe (own recipes only)
 router.delete('/:id', async (req, res) => {
   try {
@@ -199,6 +265,9 @@ router.delete('/:id', async (req, res) => {
     if (existing && existing.userId !== req.user!.id && !req.user!.isAdmin) {
       return res.status(403).json({ error: 'Access denied' });
     }
+
+    // Clean up the uploaded photo along with the recipe
+    if (existing) removeCustomRecipeImages(existing.id);
 
     await prisma.customRecipe.delete({
       where: { id: req.params.id },

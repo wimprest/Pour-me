@@ -45,6 +45,19 @@ app stores were ruled out (fees), Electron/Capacitor are secondary/abandoned pat
 
 ## Wishlist
 
+- [ ] **Party Mode** — pick which friends are over, see what's makeable from the
+      combined inventories ("Bob's Chartreuse unlocks 14 more drinks")
+- [ ] **Bartender's log + year-in-review** — "Made it!" button records what you
+      actually mixed; enables a Wrapped-style yearly recap
+- [ ] **Drink of the Day** — deterministic daily pick, same for the whole house
+- [ ] **House ratings** — friends rate drinks; leaderboard of house favorites
+- [ ] **Similar drinks** — "if you liked this…" via ingredient overlap with favorites
+- [ ] **AI Bartender** — describe a vibe in words, Claude picks from the catalog
+      constrained to inventory (single API call per request)
+- [ ] **Batch calculator** — scale a recipe ×N for pitchers, oz↔ml toggle
+- [ ] **Shopping list + running-low flags** — missing ingredients aggregate into a
+      store list
+- [ ] **Printable/QR party menu** — pick tonight's drinks, share a menu page
 - [ ] **PWA support** (manifest + service worker) — installable home-screen app on
       phones with no app-store fees; the natural mobile story for this project
 - [ ] **Backup/export from the UI** — download inventory/favorites/custom recipes;
@@ -58,6 +71,8 @@ app stores were ruled out (fees), Electron/Capacitor are secondary/abandoned pat
 
 ## Done log
 
+- 2026-07-18 — Photo uploads for custom recipes (owner-only, validated, served
+  locally); "Mocktails only" toggle on the Recipes page
 - 2026-07-18 — Small UI gaps: base-ingredient filter, custom recipe editing,
   favorite notes UI, Home mood tile now jumps to a random mood
 - 2026-07-18 — Auth + per-user isolation + single-process web deployment (19-step

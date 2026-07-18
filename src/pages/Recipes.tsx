@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Sparkles } from 'lucide-react';
+import { Search, Sparkles, CupSoda } from 'lucide-react';
 import { api, resolveImageUrl } from '../lib/api';
 import { useUserStore } from '../store/userStore';
 
@@ -18,6 +18,7 @@ export default function Recipes() {
   const [selectedMood, setSelectedMood] = useState(moodParam || 'all');
   const [selectedFlavor, setSelectedFlavor] = useState('all');
   const [showMakeable, setShowMakeable] = useState(filterParam === 'makeable');
+  const [mocktailsOnly, setMocktailsOnly] = useState(false);
 
   const { data: recipes, isLoading } = useQuery({
     queryKey: ['recipes', currentUser?.id],
@@ -55,6 +56,10 @@ export default function Recipes() {
         ri.ingredient?.name?.toLowerCase().includes(ingredientTerm)
       );
 
+    // TheCocktailDB uses "Alcoholic" / "Non alcoholic" / "Optional alcohol"
+    const matchesMocktail =
+      !mocktailsOnly || (recipe.alcoholic || '').toLowerCase().startsWith('non');
+
     const matchesCategory =
       selectedCategory === 'all' || recipe.category === selectedCategory;
 
@@ -66,7 +71,14 @@ export default function Recipes() {
       selectedFlavor === 'all' ||
       recipe.flavors?.some((f: any) => f.flavorProfile.name === selectedFlavor);
 
-    return matchesSearch && matchesIngredient && matchesCategory && matchesMood && matchesFlavor;
+    return (
+      matchesSearch &&
+      matchesIngredient &&
+      matchesMocktail &&
+      matchesCategory &&
+      matchesMood &&
+      matchesFlavor
+    );
   });
 
   const categories: string[] = Array.from(
@@ -89,21 +101,38 @@ export default function Recipes() {
         </p>
       </div>
 
-      {/* Toggle Makeable */}
-      <div className="flex items-center space-x-3 bg-white p-4 rounded-lg">
-        <input
-          type="checkbox"
-          id="makeable"
-          checked={showMakeable}
-          onChange={(e) => setShowMakeable(e.target.checked)}
-          className="w-5 h-5 text-primary-600"
-        />
-        <label htmlFor="makeable" className="flex items-center space-x-2 cursor-pointer">
-          <Sparkles className="text-primary-600" size={20} />
-          <span className="font-medium text-gray-700">
-            Show only what I can make
-          </span>
-        </label>
+      {/* Toggles */}
+      <div className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-lg">
+        <div className="flex items-center space-x-3">
+          <input
+            type="checkbox"
+            id="makeable"
+            checked={showMakeable}
+            onChange={(e) => setShowMakeable(e.target.checked)}
+            className="w-5 h-5 text-primary-600"
+          />
+          <label htmlFor="makeable" className="flex items-center space-x-2 cursor-pointer">
+            <Sparkles className="text-primary-600" size={20} />
+            <span className="font-medium text-gray-700">
+              Show only what I can make
+            </span>
+          </label>
+        </div>
+        <div className="flex items-center space-x-3">
+          <input
+            type="checkbox"
+            id="mocktails"
+            checked={mocktailsOnly}
+            onChange={(e) => setMocktailsOnly(e.target.checked)}
+            className="w-5 h-5 text-primary-600"
+          />
+          <label htmlFor="mocktails" className="flex items-center space-x-2 cursor-pointer">
+            <CupSoda className="text-green-600" size={20} />
+            <span className="font-medium text-gray-700">
+              Mocktails only (non-alcoholic)
+            </span>
+          </label>
+        </div>
       </div>
 
       {/* Search and Filters */}
