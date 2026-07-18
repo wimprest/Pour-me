@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Heart, ArrowLeft, Wine } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, resolveImageUrl } from '../lib/api';
 import { useUserStore } from '../store/userStore';
 
 export default function RecipeDetail() {
@@ -75,7 +75,7 @@ export default function RecipeDetail() {
       <div className="card overflow-hidden">
         {recipe.imageUrl && (
           <img
-            src={recipe.imageUrl}
+            src={resolveImageUrl(recipe.imageUrl)}
             alt={recipe.name}
             className="w-full h-64 md:h-96 object-cover"
           />

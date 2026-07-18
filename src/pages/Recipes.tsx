@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Filter, Sparkles } from 'lucide-react';
-import { api } from '../lib/api';
+import { Search, Sparkles } from 'lucide-react';
+import { api, resolveImageUrl } from '../lib/api';
 import { useUserStore } from '../store/userStore';
 
 export default function Recipes() {
@@ -60,8 +60,8 @@ export default function Recipes() {
     return matchesSearch && matchesCategory && matchesMood && matchesFlavor;
   });
 
-  const categories = Array.from(
-    new Set(recipes?.map((r: any) => r.category).filter(Boolean) || [])
+  const categories: string[] = Array.from(
+    new Set<string>(recipes?.map((r: any) => r.category as string).filter(Boolean) || [])
   );
 
   if (isLoading) {
@@ -166,7 +166,7 @@ export default function Recipes() {
             >
               {recipe.imageUrl && (
                 <img
-                  src={recipe.imageUrl}
+                  src={resolveImageUrl(recipe.imageUrl)}
                   alt={recipe.name}
                   className="w-full h-48 object-cover"
                 />

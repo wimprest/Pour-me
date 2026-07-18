@@ -4,7 +4,7 @@ import { prisma } from '../index.js';
 const router = express.Router();
 
 // Get all flavor profiles
-router.get('/', async (req, res) => {
+router.get('/', async (_req, res) => {
   try {
     const flavors = await prisma.flavorProfile.findMany({
       orderBy: {

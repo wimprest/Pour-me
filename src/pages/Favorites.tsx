@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Heart } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, resolveImageUrl } from '../lib/api';
 import { useUserStore } from '../store/userStore';
 
 export default function Favorites() {
@@ -40,7 +40,7 @@ export default function Favorites() {
             >
               {favorite.recipe.imageUrl && (
                 <img
-                  src={favorite.recipe.imageUrl}
+                  src={resolveImageUrl(favorite.recipe.imageUrl)}
                   alt={favorite.recipe.name}
                   className="w-full h-48 object-cover"
                 />

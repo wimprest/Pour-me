@@ -1,6 +1,7 @@
 import express from 'express';
 import axios from 'axios';
 import { prisma } from '../index.js';
+import { autoTagRecipes } from '../autoTag.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -46,7 +47,7 @@ async function downloadImage(url: string, drinkId: string): Promise<string | nul
 }
 
 // Import recipes from TheCocktailDB
-router.post('/import', async (req, res) => {
+router.post('/import', async (_req, res) => {
   try {
     // Fetch all cocktails by first letter
     const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -99,10 +100,7 @@ router.post('/import', async (req, res) => {
             // Find or create ingredient
             let ingredient = await prisma.ingredient.findFirst({
               where: {
-                name: {
-                  equals: ingredientName.trim(),
-                  mode: 'insensitive',
-                },
+                name: ingredientName.trim(),
               },
             });
 
@@ -159,15 +157,30 @@ router.post('/import', async (req, res) => {
       }
     }
 
+    // Classify everything we just imported so mood/flavor filters work
+    const { tagged } = await autoTagRecipes(prisma);
+
     res.json({
       message: 'Import completed',
       imported: importedCount,
       skipped: skippedCount,
+      tagged,
       total: importedCount + skippedCount,
     });
   } catch (error) {
     console.error('Error importing from CocktailDB:', error);
     res.status(500).json({ error: 'Failed to import recipes' });
+  }
+});
+
+// Re-run mood/flavor classification without re-importing
+router.post('/tag', async (_req, res) => {
+  try {
+    const { tagged } = await autoTagRecipes(prisma);
+    res.json({ message: 'Tagging completed', tagged });
+  } catch (error) {
+    console.error('Error tagging recipes:', error);
+    res.status(500).json({ error: 'Failed to tag recipes' });
   }
 });
 

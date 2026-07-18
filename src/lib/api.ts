@@ -1,6 +1,18 @@
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_ORIGIN = API_URL.replace(/\/api\/?$/, '');
+
+/**
+ * Locally-imported images are stored as relative paths (/images/drinks/x.jpg)
+ * served by the Express server. Resolve them against the API origin so they
+ * work in dev, production web, and Electron (file://) alike. Remote URLs
+ * (the pre-import fallback) pass through untouched.
+ */
+export function resolveImageUrl(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  return url.startsWith('/') ? `${API_ORIGIN}${url}` : url;
+}
 
 const client = axios.create({
   baseURL: API_URL,

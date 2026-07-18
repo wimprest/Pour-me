@@ -74,8 +74,8 @@ async function exportDataBundle() {
 
     await archive.finalize();
 
-    await new Promise((resolve, reject) => {
-      output.on('close', resolve);
+    await new Promise<void>((resolve, reject) => {
+      output.on('close', () => resolve());
       output.on('error', reject);
     });
 

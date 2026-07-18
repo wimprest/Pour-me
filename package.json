@@ -2,7 +2,7 @@
   "name": "pour-me",
   "version": "1.0.0",
   "description": "A drink recipe catalog app for managing your bar inventory and discovering cocktails",
-  "main": "electron/main.js",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "concurrently \"npm run dev:vite\" \"npm run dev:server\"",
@@ -17,8 +17,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "seed": "tsx server/seed.ts",
-    "setup": "npm install && npm run prisma:generate && npm run prisma:migrate && npm run seed",
-    "setup:bundled": "npm install && npm run prisma:generate && npm run import-bundle",
+    "setup": "npm install && npx prisma migrate deploy && npm run seed",
+    "setup:bundled": "npm install && npm run import-bundle",
     "export-bundle": "tsx server/export-bundle.ts",
     "import-bundle": "tsx server/import-bundle.ts",
     "postinstall": "prisma generate"
@@ -50,8 +50,7 @@
   "devDependencies": {
     "@types/archiver": "^6.0.2",
     "@types/cors": "^2.8.17",
-    "@types/express": "^5.0.0",
-    "@types/extract-zip": "^2.0.1",
+    "@types/express": "^4.17.21",
     "@types/node": "^22.8.6",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
@@ -72,8 +71,8 @@
     "productName": "Pour Me",
     "files": [
       "dist/**/*",
+      "dist-server/**/*",
       "electron/**/*",
-      "server/**/*",
       "prisma/**/*"
     ],
     "directories": {

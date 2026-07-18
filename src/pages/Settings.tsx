@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 import { useUserStore } from '../store/userStore';
 
 export default function Settings() {
-  const { currentUser, setCurrentUser } = useUserStore();
+  const { currentUser } = useUserStore();
   const [importing, setImporting] = useState(false);
   const [importProgress, setImportProgress] = useState<string>('');
 

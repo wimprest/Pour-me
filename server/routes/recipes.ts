@@ -12,8 +12,8 @@ router.get('/', async (req, res) => {
 
     if (search) {
       where.OR = [
-        { name: { contains: search as string, mode: 'insensitive' } },
-        { instructions: { contains: search as string, mode: 'insensitive' } },
+        { name: { contains: search as string } },
+        { instructions: { contains: search as string } },
       ];
     }
 
@@ -31,7 +31,6 @@ router.get('/', async (req, res) => {
           ingredient: {
             name: {
               contains: ingredient as string,
-              mode: 'insensitive',
             },
           },
         },

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, Trash2, Edit2 } from 'lucide-react';
+import { Plus, Search, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useUserStore } from '../store/userStore';
 
@@ -46,8 +46,8 @@ export default function Inventory() {
     return matchesSearch && matchesType;
   });
 
-  const ingredientTypes = Array.from(
-    new Set(inventory?.map((item: any) => item.ingredient.type) || [])
+  const ingredientTypes: string[] = Array.from(
+    new Set<string>(inventory?.map((item: any) => item.ingredient.type as string) || [])
   );
 
   if (isLoading) {
@@ -151,7 +151,7 @@ export default function Inventory() {
         <AddInventoryModal
           allIngredients={allIngredients}
           onClose={() => setShowAddModal(false)}
-          onAdd={(data) => addToInventoryMutation.mutate({
+          onAdd={(data: any) => addToInventoryMutation.mutate({
             ...data,
             userId: currentUser!.id,
           })}

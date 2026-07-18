@@ -4,7 +4,7 @@ import { prisma } from '../index.js';
 const router = express.Router();
 
 // Get all moods
-router.get('/', async (req, res) => {
+router.get('/', async (_req, res) => {
   try {
     const moods = await prisma.mood.findMany({
       orderBy: {

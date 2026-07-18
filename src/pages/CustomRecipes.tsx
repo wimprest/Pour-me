@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Edit2 } from 'lucide-react';
-import { api } from '../lib/api';
+import { Plus, Trash2 } from 'lucide-react';
+import { api, resolveImageUrl } from '../lib/api';
 import { useUserStore } from '../store/userStore';
 
 export default function CustomRecipes() {
@@ -50,7 +50,7 @@ export default function CustomRecipes() {
             <div key={recipe.id} className="card">
               {recipe.imageUrl && (
                 <img
-                  src={recipe.imageUrl}
+                  src={resolveImageUrl(recipe.imageUrl)}
                   alt={recipe.name}
                   className="w-full h-48 object-cover"
                 />

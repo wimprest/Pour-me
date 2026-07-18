@@ -19,9 +19,9 @@ router.get('/', async (req, res) => {
     }
 
     if (search) {
+      // SQLite's LIKE is case-insensitive for ASCII, so plain `contains` works here
       where.name = {
         contains: search as string,
-        mode: 'insensitive',
       };
     }
 
@@ -126,7 +126,7 @@ router.delete('/:id', async (req, res) => {
 });
 
 // Get ingredient types
-router.get('/meta/types', async (req, res) => {
+router.get('/meta/types', async (_req, res) => {
   try {
     const types = await prisma.ingredient.findMany({
       select: {
@@ -142,7 +142,7 @@ router.get('/meta/types', async (req, res) => {
 });
 
 // Get ingredient categories
-router.get('/meta/categories', async (req, res) => {
+router.get('/meta/categories', async (_req, res) => {
   try {
     const categories = await prisma.ingredient.findMany({
       select: {
